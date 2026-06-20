@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopEase</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav>
+    <h2>ShopEase</h2>
+
+    <input
+        type="text"
+        id="search"
+        placeholder="Search Products..."
+        onkeyup="searchProducts()">
+
+    <a href="cart.html">
+        Cart (<span id="cartCount">0</span>)
+    </a>
+</nav>
+
+<section class="products" id="products"></section>
+
+<script src="js/script.js"></script>
+
+</body>
+</html>

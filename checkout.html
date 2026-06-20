@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="checkout-page">
+    <header class="page-header">
+      <p class="eyebrow">Secure checkout</p>
+      <h1>Complete your purchase</h1>
+      <p>Verify your details and place your order with confidence.</p>
+    </header>
+
+    <div class="checkout-grid">
+      <section class="form-card">
+        <div class="section-title">
+          <h2>Billing information</h2>
+          <p>Fill in the details below to place your order.</p>
+        </div>
+
+        <form id="checkoutForm" novalidate>
+          <div class="field-group">
+            <label for="fullName">Full Name</label>
+            <input id="fullName" type="text" placeholder="Ayesha Khan" required autocomplete="name" />
+            <small class="help-text">Use letters and spaces only.</small>
+          </div>
+
+          <div class="field-group">
+            <label for="email">Email address</label>
+            <input id="email" type="email" placeholder="ayesha@example.com" required autocomplete="email" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="mobile">Mobile Number</label>
+              <input id="mobile" type="tel" placeholder="0312 3456789" pattern="\d{10}" required autocomplete="tel" />
+              <small class="help-text">Enter 10 digits without spaces.</small>
+            </div>
+
+            <div class="field-group">
+              <label for="postal">Postal Code</label>
+              <input id="postal" type="text" placeholder="44000" pattern="\d{5}" required autocomplete="postal-code" />
+              <small class="help-text">5-digit postal code.</small>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="address">Delivery Address</label>
+            <textarea id="address" rows="4" placeholder="Street, neighborhood, city" required></textarea>
+            <small class="help-text">At least 12 characters for accuracy.</small>
+          </div>
+
+          <button id="placeOrderBtn" type="submit">Place Order</button>
+        </form>
+      </section>
+
+      <aside class="summary-card">
+        <div class="section-title">
+          <h2>Order summary</h2>
+          <p>Review your cart before submitting.</p>
+        </div>
+
+        <div id="summaryMessage" class="alert" hidden>
+          Your cart is empty. Add products before placing an order.
+        </div>
+
+        <div id="summaryList" class="summary-list"></div>
+
+        <div class="order-total">
+          <span>Total</span>
+          <span id="orderTotal">₹0</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const checkoutForm = document.getElementById('checkoutForm');
+    const fullNameInput = document.getElementById('fullName');
+    const emailInput = document.getElementById('email');
+    const mobileInput = document.getElementById('mobile');
+    const postalInput = document.getElementById('postal');
+    const addressInput = document.getElementById('address');
+    const summaryList = document.getElementById('summaryList');
+    const summaryMessage = document.getElementById('summaryMessage');
+    const orderTotal = document.getElementById('orderTotal');
+    const placeOrderBtn = document.getElementById('placeOrderBtn');
+
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function formatRupees(value) {
+      return `₹${value.toLocaleString('en-IN')}`;
+    }
+
+    function renderSummary() {
+      summaryList.innerHTML = '';
+      let total = 0;
+
+      if (cart.length === 0) {
+        summaryMessage.hidden = false;
+        placeOrderBtn.disabled = true;
+        placeOrderBtn.classList.add('disabled');
+        orderTotal.textContent = formatRupees(0);
+        return;
+      }
+
+      summaryMessage.hidden = true;
+      placeOrderBtn.disabled = false;
+      placeOrderBtn.classList.remove('disabled');
+
+      cart.forEach(item => {
+        total += item.price;
+        const itemRow = document.createElement('div');
+        itemRow.className = 'summary-item';
+        itemRow.innerHTML = `<span>${item.name}</span><span>${formatRupees(item.price)}</span>`;
+        summaryList.appendChild(itemRow);
+      });
+
+      const summaryFooter = document.createElement('div');
+      summaryFooter.className = 'summary-item summary-fee';
+      summaryFooter.innerHTML = `<span>Shipping</span><span>Free</span>`;
+      summaryList.appendChild(summaryFooter);
+
+      orderTotal.textContent = formatRupees(total);
+    }
+
+    function validateField(input, validator, message) {
+      const value = input.value.trim();
+      if (!validator(value)) {
+        input.classList.add('invalid');
+        input.setCustomValidity(message);
+        return false;
+      }
+      input.classList.remove('invalid');
+      input.setCustomValidity('');
+      return true;
+    }
+
+    function validateForm() {
+      const nameValid = validateField(fullNameInput, value => /^[A-Za-z\s]{3,50}$/.test(value), 'Enter a valid full name.');
+      const emailValid = validateField(emailInput, value => value.length > 0 && emailInput.checkValidity(), 'Enter a valid email address.');
+      const mobileValid = validateField(mobileInput, value => /^\d{10}$/.test(value), 'Enter exactly 10 digits.');
+      const postalValid = validateField(postalInput, value => /^\d{5}$/.test(value), 'Enter a valid 5-digit postal code.');
+      const addressValid = validateField(addressInput, value => value.length >= 12, 'Address should be at least 12 characters.');
+
+      return nameValid && emailValid && mobileValid && postalValid && addressValid;
+    }
+
+    checkoutForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!renderSummary || !validateForm()) {
+        checkoutForm.reportValidity();
+        return;
+      }
+
+      placeOrderBtn.disabled = true;
+      placeOrderBtn.textContent = 'Placing order...';
+
+      setTimeout(() => {
+        localStorage.removeItem('cart');
+        alert('Order placed successfully!');
+        window.location.href = 'index.html';
+      }, 700);
+    });
+
+    renderSummary();
+  </script>
+</body>
+</html>
